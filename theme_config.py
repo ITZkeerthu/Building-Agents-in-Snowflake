@@ -1,0 +1,77 @@
+# theme_config.py
+# Change any color hex code here, save the file, and the Streamlit app will instantly hot-reload.
+# Each theme is 100% isolated. Modifying one theme will NEVER affect the others.
+
+THEMES = {
+    "Midnight Dark": {
+        "app_background": "#0B0F19",
+        "sidebar_background": "#111827",
+        "card_background": "#1F2937",
+        "chat_input_bg": "#374151",
+        
+        "text_primary": "#F9FAFB",
+        "text_secondary": "#9CA3AF",
+        "sidebar_text": "#F9FAFB",
+        "chat_input_text": "#F9FAFB",
+        
+        "accent_primary": "#F97316",
+        "accent_secondary": "#3B82F6",
+        "button_primary_bg": "#F97316",
+        "button_primary_text": "#FFFFFF",
+        "button_secondary_bg": "transparent",
+        "button_secondary_text": "#F9FAFB",
+        
+        "sidebar_border": "#4B5563",
+        "card_border": "#4B5563",
+        "chat_input_border": "#4B5563",
+        "button_secondary_border": "#4B5563"
+    },
+    
+    "Clean Light": {
+        "app_background": "#F8FAFC",
+        "sidebar_background": "#111827",
+        "card_background": "#FFFFFF",
+        "chat_input_bg": "#6F7276",
+        
+        "text_primary": "#0F172A",
+        "text_secondary": "#060709",
+        "sidebar_text": "#F9FAFB",
+        "chat_input_text": "#F9FAFB",
+        
+        "accent_primary": "#3B82F6",
+        "accent_secondary": "#10B981",
+        "button_primary_bg": "#3B82F6",
+        "button_primary_text": "#FFFFFF",
+        "button_secondary_bg": "#1E293B",
+        "button_secondary_text": "#F9FAFB",
+        
+        "sidebar_border": "#1E293B",
+        "card_border": "#14191F",
+        "chat_input_border": "#334155",
+        "button_secondary_border": "#334155"
+    },
+    
+    "Cyberpunk": {
+        "app_background": "#09090B",
+        "sidebar_background": "#050505",
+        "card_background": "#18181B",
+        "chat_input_bg": "#27272A",
+        
+        "text_primary": "#4ADE80",
+        "text_secondary": "#A3E635",
+        "sidebar_text": "#4ADE80",
+        "chat_input_text": "#4ADE80",
+        
+        "accent_primary": "#D946EF",
+        "accent_secondary": "#22D3EE",
+        "button_primary_bg": "#D946EF",
+        "button_primary_text": "#FFFFFF",
+        "button_secondary_bg": "#18181B",
+        "button_secondary_text": "#4ADE80",
+        
+        "sidebar_border": "#D946EF",
+        "card_border": "#D946EF",
+        "chat_input_border": "#D946EF",
+        "button_secondary_border": "#D946EF"
+    }
+}
