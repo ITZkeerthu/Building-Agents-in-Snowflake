@@ -7,8 +7,32 @@ import time
 import json
 import os
 
-with open('themes.json', 'r') as f:
-    THEMES = json.load(f)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+THEMES_PATH = os.path.join(BASE_DIR, 'themes.json')
+
+
+def load_themes():
+    """Load themes.json, falling back to the defaults in theme_config.py."""
+    try:
+        with open(THEMES_PATH, 'r') as f:
+            themes = json.load(f)
+        if isinstance(themes, dict) and themes:
+            return themes
+    except (OSError, json.JSONDecodeError):
+        pass
+    from theme_config import THEMES as default_themes
+    return default_themes
+
+
+def save_themes(themes):
+    """Write themes atomically so a crash cannot leave a truncated themes.json."""
+    tmp_path = THEMES_PATH + '.tmp'
+    with open(tmp_path, 'w') as f:
+        json.dump(themes, f, indent=4)
+    os.replace(tmp_path, THEMES_PATH)
+
+
+THEMES = load_themes()
 
 # ==========================================
 # PAGE CONFIG & STATE
@@ -21,8 +45,8 @@ if 'current_screen' not in st.session_state:
     st.session_state.current_screen = 'screen1'
 if 'generating' not in st.session_state:
     st.session_state.generating = False
-if 'theme' not in st.session_state:
-    st.session_state.theme = 'Midnight Dark'
+if st.session_state.get('theme') not in THEMES:
+    st.session_state.theme = 'Midnight Dark' if 'Midnight Dark' in THEMES else next(iter(THEMES))
 
 # ==========================================
 # DYNAMIC CSS ENGINE
@@ -231,8 +255,7 @@ with st.sidebar:
             
             if st.form_submit_button("💾 Save & Apply to " + st.session_state.theme, use_container_width=True):
                 THEMES[st.session_state.theme] = new_theme_data
-                with open('themes.json', 'w') as f:
-                    json.dump(THEMES, f, indent=4)
+                save_themes(THEMES)
                 st.rerun()
 
     st.markdown("---")
@@ -245,8 +268,13 @@ import streamlit.components.v1 as components
 
 # Helper to render .lottie files without external python dependencies
 def render_dotlottie(filepath, height=400):
-    with open(filepath, "rb") as f:
-        data = f.read()
+    path = filepath if os.path.isabs(filepath) else os.path.join(BASE_DIR, filepath)
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        st.warning(f"Animation not found: {filepath}")
+        return
     b64 = base64.b64encode(data).decode("utf-8")
     ext = filepath.split('.')[-1]
     mime = "application/zip" if ext == "lottie" else "application/json"
