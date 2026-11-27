@@ -13,14 +13,14 @@ THEMES_PATH = os.path.join(BASE_DIR, 'themes.json')
 
 def load_themes():
     """Load themes.json, falling back to the defaults in theme_config.py."""
+    from theme_config import THEMES as default_themes, is_valid_themes
     try:
         with open(THEMES_PATH, 'r') as f:
             themes = json.load(f)
-        if isinstance(themes, dict) and themes:
+        if is_valid_themes(themes):
             return themes
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):
         pass
-    from theme_config import THEMES as default_themes
     return default_themes
 
 

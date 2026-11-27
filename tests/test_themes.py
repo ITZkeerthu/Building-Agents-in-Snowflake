@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from theme_config import THEMES  # noqa: E402
+from theme_config import THEMES, is_valid_themes  # noqa: E402
 
 THEMES_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "themes.json")
 HEX = re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")
@@ -38,3 +38,21 @@ def test_json_keys_match_defaults():
     default_keys = set(next(iter(THEMES.values())))
     for name, theme in _load_json().items():
         assert set(theme) == default_keys, f"{name} keys differ from theme_config.py"
+
+
+def test_is_valid_themes_accepts_defaults_and_json():
+    assert is_valid_themes(THEMES)
+    assert is_valid_themes(_load_json())
+
+
+def test_is_valid_themes_rejects_bad_input():
+    import copy
+    name = next(iter(THEMES))
+    missing = copy.deepcopy(THEMES)
+    del missing[name]["accent_primary"]
+    badcolor = copy.deepcopy(THEMES)
+    badcolor[name]["app_background"] = "red"
+    nonstr = copy.deepcopy(THEMES)
+    nonstr[name]["app_background"] = 5
+    for bad in (None, [], {}, {"x": "y"}, {"x": {}}, missing, badcolor, nonstr):
+        assert not is_valid_themes(bad)

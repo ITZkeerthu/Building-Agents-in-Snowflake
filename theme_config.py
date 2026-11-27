@@ -75,3 +75,25 @@ THEMES = {
         "button_secondary_border": "#D946EF"
     }
 }
+
+
+import re as _re
+
+_COLOR = _re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")
+
+
+def is_valid_themes(themes):
+    """True if ``themes`` is a non-empty dict of themes that all define exactly
+    the same color keys as the built-in defaults, with hex or 'transparent'
+    values. Used to reject a hand-edited/corrupt themes.json before the CSS
+    engine does ``t[key]`` lookups on it."""
+    if not isinstance(themes, dict) or not themes:
+        return False
+    required = set(next(iter(THEMES.values())))
+    for theme in themes.values():
+        if not isinstance(theme, dict) or set(theme) != required:
+            return False
+        for value in theme.values():
+            if not isinstance(value, str) or not (value == "transparent" or _COLOR.match(value)):
+                return False
+    return True
