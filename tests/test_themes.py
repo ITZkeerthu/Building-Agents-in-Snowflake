@@ -56,3 +56,36 @@ def test_is_valid_themes_rejects_bad_input():
     nonstr[name]["app_background"] = 5
     for bad in (None, [], {}, {"x": "y"}, {"x": {}}, missing, badcolor, nonstr):
         assert not is_valid_themes(bad)
+
+
+def _luminance(color):
+    color = color.lstrip("#")
+    if len(color) == 3:
+        color = "".join(c * 2 for c in color)
+    channels = [int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+# (foreground, background) pairs used for body text; WCAG AA needs 4.5:1.
+TEXT_PAIRS = [
+    ("text_primary", "app_background"),
+    ("text_primary", "card_background"),
+    ("text_secondary", "app_background"),
+    ("text_secondary", "card_background"),
+    ("sidebar_text", "sidebar_background"),
+    ("chat_input_text", "chat_input_bg"),
+]
+
+
+def test_body_text_has_readable_contrast():
+    for source, themes in (("theme_config.py", THEMES), ("themes.json", _load_json())):
+        for name, theme in themes.items():
+            for fg, bg in TEXT_PAIRS:
+                ratio = _contrast(theme[fg], theme[bg])
+                assert ratio >= 4.5, f"{source} {name}: {fg} on {bg} is only {ratio:.2f}:1"

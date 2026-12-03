@@ -120,7 +120,7 @@ pip install pytest
 python -m pytest -q tests
 ```
 
-`tests/test_themes.py` checks that every theme in `theme_config.py` and `themes.json` has the same colour keys, and that every value is a hex colour or `transparent`. CI (`.github/workflows/ci.yml`) runs these tests and a compile check on every push and pull request.
+`tests/test_themes.py` checks that every theme in `theme_config.py` and `themes.json` has the same colour keys, that every value is a hex colour or `transparent`, and that body text keeps at least a 4.5:1 (WCAG AA) contrast ratio against its background. CI (`.github/workflows/ci.yml`) runs these tests and a compile check on every push and pull request.
 
 ---
 
