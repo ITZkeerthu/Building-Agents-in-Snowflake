@@ -89,3 +89,33 @@ def test_body_text_has_readable_contrast():
             for fg, bg in TEXT_PAIRS:
                 ratio = _contrast(theme[fg], theme[bg])
                 assert ratio >= 4.5, f"{source} {name}: {fg} on {bg} is only {ratio:.2f}:1"
+
+
+def test_load_themes_roundtrip_and_fallbacks(tmp_path):
+    from theme_config import load_themes, save_themes
+
+    path = str(tmp_path / "themes.json")
+    # missing file -> defaults
+    assert load_themes(path) is THEMES
+    # save then load returns what was written, with no temp file left behind
+    custom = {"Only": dict(next(iter(THEMES.values())))}
+    save_themes(custom, path)
+    assert load_themes(path) == custom
+    assert not (tmp_path / "themes.json.tmp").exists()
+    # truncated / corrupt JSON -> defaults
+    (tmp_path / "themes.json").write_text('{"Only": {')
+    assert load_themes(path) is THEMES
+    # valid JSON but wrong shape (missing keys, bad colour) -> defaults
+    (tmp_path / "themes.json").write_text(json.dumps({"Bad": {"app_background": "red"}}))
+    assert load_themes(path) is THEMES
+    (tmp_path / "themes.json").write_text("[]")
+    assert load_themes(path) is THEMES
+
+
+def test_is_valid_themes_rejects_bad_input():
+    assert not is_valid_themes(None)
+    assert not is_valid_themes({})
+    assert not is_valid_themes({"x": "not a dict"})
+    broken = dict(next(iter(THEMES.values())))
+    broken["text_primary"] = "javascript:alert(1)"
+    assert not is_valid_themes({"x": broken})
