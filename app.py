@@ -279,7 +279,7 @@ def render_dotlottie(filepath, height=400):
     ext = filepath.split('.')[-1]
     mime = "application/zip" if ext == "lottie" else "application/json"
     html = f"""
-    <script src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs" type="module"></script>
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
     <dotlottie-player src="data:{mime};base64,{b64}" background="transparent" speed="1" style="width: 100%; height: {height}px;" loop autoplay></dotlottie-player>
     """
     components.html(html, height=height + 20)
