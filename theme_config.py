@@ -77,6 +77,8 @@ THEMES = {
 }
 
 
+import json as _json
+import os as _os
 import re as _re
 
 _COLOR = _re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")
@@ -97,3 +99,24 @@ def is_valid_themes(themes):
             if not isinstance(value, str) or not (value == "transparent" or _COLOR.match(value)):
                 return False
     return True
+
+
+def load_themes(path):
+    """Load themes from the JSON file at ``path``; fall back to the built-in
+    defaults if it is missing, unreadable, not valid JSON or fails validation."""
+    try:
+        with open(path, 'r') as f:
+            themes = _json.load(f)
+        if is_valid_themes(themes):
+            return themes
+    except (OSError, ValueError):
+        pass
+    return THEMES
+
+
+def save_themes(themes, path):
+    """Write themes atomically so a crash cannot leave a truncated file."""
+    tmp_path = path + '.tmp'
+    with open(tmp_path, 'w') as f:
+        _json.dump(themes, f, indent=4)
+    _os.replace(tmp_path, path)

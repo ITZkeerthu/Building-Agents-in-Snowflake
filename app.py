@@ -7,29 +7,18 @@ import time
 import json
 import os
 
+from theme_config import load_themes as _load_themes, save_themes as _save_themes
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 THEMES_PATH = os.path.join(BASE_DIR, 'themes.json')
 
 
 def load_themes():
-    """Load themes.json, falling back to the defaults in theme_config.py."""
-    from theme_config import THEMES as default_themes, is_valid_themes
-    try:
-        with open(THEMES_PATH, 'r') as f:
-            themes = json.load(f)
-        if is_valid_themes(themes):
-            return themes
-    except (OSError, ValueError):
-        pass
-    return default_themes
+    return _load_themes(THEMES_PATH)
 
 
 def save_themes(themes):
-    """Write themes atomically so a crash cannot leave a truncated themes.json."""
-    tmp_path = THEMES_PATH + '.tmp'
-    with open(tmp_path, 'w') as f:
-        json.dump(themes, f, indent=4)
-    os.replace(tmp_path, THEMES_PATH)
+    _save_themes(themes, THEMES_PATH)
 
 
 THEMES = load_themes()
