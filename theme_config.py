@@ -84,6 +84,17 @@ import re as _re
 _COLOR = _re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")
 
 
+def invalid_color_keys(theme):
+    """Return the keys of ``theme`` whose value is not a hex color or
+    'transparent'. Used by the live theme editor to reject bad input before it
+    is saved (a single bad value would make load_themes discard every edit)."""
+    return [
+        key for key, value in theme.items()
+        if not isinstance(value, str)
+        or not (value == "transparent" or _COLOR.match(value))
+    ]
+
+
 def is_valid_themes(themes):
     """True if ``themes`` is a non-empty dict of themes that all define exactly
     the same color keys as the built-in defaults, with hex or 'transparent'
@@ -95,9 +106,8 @@ def is_valid_themes(themes):
     for theme in themes.values():
         if not isinstance(theme, dict) or set(theme) != required:
             return False
-        for value in theme.values():
-            if not isinstance(value, str) or not (value == "transparent" or _COLOR.match(value)):
-                return False
+        if invalid_color_keys(theme):
+            return False
     return True
 
 
