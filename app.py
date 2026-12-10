@@ -7,7 +7,7 @@ import time
 import json
 import os
 
-from theme_config import load_themes as _load_themes, save_themes as _save_themes
+from theme_config import load_themes as _load_themes, save_themes as _save_themes, invalid_color_keys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 THEMES_PATH = os.path.join(BASE_DIR, 'themes.json')
@@ -243,9 +243,14 @@ with st.sidebar:
                     new_theme_data[key] = st.color_picker(key.replace("_", " ").title(), value=val)
             
             if st.form_submit_button("💾 Save & Apply to " + st.session_state.theme, use_container_width=True):
-                THEMES[st.session_state.theme] = new_theme_data
-                save_themes(THEMES)
-                st.rerun()
+                bad = invalid_color_keys(new_theme_data)
+                if bad:
+                    st.error("Use a hex color (e.g. #1F2937) or 'transparent' for: "
+                             + ", ".join(k.replace("_", " ").title() for k in bad))
+                else:
+                    THEMES[st.session_state.theme] = new_theme_data
+                    save_themes(THEMES)
+                    st.rerun()
 
     st.markdown("---")
     if st.button("🚪 Logout", use_container_width=True):

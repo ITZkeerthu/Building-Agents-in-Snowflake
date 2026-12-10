@@ -119,3 +119,13 @@ def test_is_valid_themes_rejects_bad_input():
     broken = dict(next(iter(THEMES.values())))
     broken["text_primary"] = "javascript:alert(1)"
     assert not is_valid_themes({"x": broken})
+
+
+def test_invalid_color_keys():
+    from theme_config import invalid_color_keys
+    theme = dict(next(iter(THEMES.values())))
+    assert invalid_color_keys(theme) == []
+    theme["app_background"] = "red"
+    theme["card_border"] = "#12345"
+    theme["button_secondary_bg"] = "transparent"
+    assert sorted(invalid_color_keys(theme)) == ["app_background", "card_border"]
