@@ -112,7 +112,7 @@ def test_load_themes_roundtrip_and_fallbacks(tmp_path):
     assert load_themes(path) is THEMES
 
 
-def test_is_valid_themes_rejects_bad_input():
+def test_is_valid_themes_rejects_non_theme_shapes():
     assert not is_valid_themes(None)
     assert not is_valid_themes({})
     assert not is_valid_themes({"x": "not a dict"})
