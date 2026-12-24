@@ -77,6 +77,7 @@ THEMES = {
 }
 
 
+import copy as _copy
 import json as _json
 import os as _os
 import re as _re
@@ -121,7 +122,8 @@ def load_themes(path):
             return themes
     except (OSError, ValueError):
         pass
-    return THEMES
+    # Return a copy: the app edits the dict in place, which must not alter the built-in defaults.
+    return _copy.deepcopy(THEMES)
 
 
 def save_themes(themes, path):

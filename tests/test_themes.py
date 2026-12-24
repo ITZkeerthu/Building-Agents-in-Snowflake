@@ -96,7 +96,7 @@ def test_load_themes_roundtrip_and_fallbacks(tmp_path):
 
     path = str(tmp_path / "themes.json")
     # missing file -> defaults
-    assert load_themes(path) is THEMES
+    assert load_themes(path) == THEMES
     # save then load returns what was written, with no temp file left behind
     custom = {"Only": dict(next(iter(THEMES.values())))}
     save_themes(custom, path)
@@ -104,12 +104,12 @@ def test_load_themes_roundtrip_and_fallbacks(tmp_path):
     assert not (tmp_path / "themes.json.tmp").exists()
     # truncated / corrupt JSON -> defaults
     (tmp_path / "themes.json").write_text('{"Only": {')
-    assert load_themes(path) is THEMES
+    assert load_themes(path) == THEMES
     # valid JSON but wrong shape (missing keys, bad colour) -> defaults
     (tmp_path / "themes.json").write_text(json.dumps({"Bad": {"app_background": "red"}}))
-    assert load_themes(path) is THEMES
+    assert load_themes(path) == THEMES
     (tmp_path / "themes.json").write_text("[]")
-    assert load_themes(path) is THEMES
+    assert load_themes(path) == THEMES
 
 
 def test_is_valid_themes_rejects_non_theme_shapes():
@@ -129,3 +129,14 @@ def test_invalid_color_keys():
     theme["card_border"] = "#12345"
     theme["button_secondary_bg"] = "transparent"
     assert sorted(invalid_color_keys(theme)) == ["app_background", "card_border"]
+
+
+def test_fallback_defaults_are_a_copy_so_edits_do_not_alter_builtins(tmp_path):
+    from theme_config import load_themes
+
+    loaded = load_themes(str(tmp_path / "missing.json"))
+    assert loaded is not THEMES
+    name = next(iter(loaded))
+    original = THEMES[name]["app_background"]
+    loaded[name]["app_background"] = "#123456"
+    assert THEMES[name]["app_background"] == original
