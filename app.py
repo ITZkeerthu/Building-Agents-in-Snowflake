@@ -248,9 +248,16 @@ with st.sidebar:
                     st.error("Use a hex color (e.g. #1F2937) or 'transparent' for: "
                              + ", ".join(k.replace("_", " ").title() for k in bad))
                 else:
+                    previous = THEMES[st.session_state.theme]
                     THEMES[st.session_state.theme] = new_theme_data
-                    save_themes(THEMES)
-                    st.rerun()
+                    try:
+                        save_themes(THEMES)
+                    except OSError as exc:
+                        # e.g. read-only filesystem on a hosted deployment
+                        THEMES[st.session_state.theme] = previous
+                        st.error(f"Could not save themes.json: {exc.strerror or exc}")
+                    else:
+                        st.rerun()
 
     st.markdown("---")
     if st.button("🚪 Logout", use_container_width=True):

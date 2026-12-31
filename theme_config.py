@@ -129,6 +129,14 @@ def load_themes(path):
 def save_themes(themes, path):
     """Write themes atomically so a crash cannot leave a truncated file."""
     tmp_path = path + '.tmp'
-    with open(tmp_path, 'w') as f:
-        _json.dump(themes, f, indent=4)
-    _os.replace(tmp_path, path)
+    try:
+        with open(tmp_path, 'w') as f:
+            _json.dump(themes, f, indent=4)
+        _os.replace(tmp_path, path)
+    except BaseException:
+        # Don't leave a half-written temp file behind; the original is untouched.
+        try:
+            _os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
