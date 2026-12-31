@@ -140,3 +140,34 @@ def test_fallback_defaults_are_a_copy_so_edits_do_not_alter_builtins(tmp_path):
     original = THEMES[name]["app_background"]
     loaded[name]["app_background"] = "#123456"
     assert THEMES[name]["app_background"] == original
+
+
+def test_failed_save_keeps_original_and_removes_temp_file(tmp_path):
+    from theme_config import load_themes, save_themes
+
+    path = str(tmp_path / "themes.json")
+    good = {"Only": dict(next(iter(THEMES.values())))}
+    save_themes(good, path)
+
+    # an unserialisable value makes json.dump fail part-way through the write
+    broken = {"Only": {**good["Only"], "app_background": object()}}
+    try:
+        save_themes(broken, path)
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("expected save_themes to raise")
+
+    assert load_themes(path) == good
+    assert not (tmp_path / "themes.json.tmp").exists()
+
+
+def test_save_into_missing_directory_raises_oserror(tmp_path):
+    from theme_config import save_themes
+
+    try:
+        save_themes(THEMES, str(tmp_path / "nope" / "themes.json"))
+    except OSError:
+        pass
+    else:
+        raise AssertionError("expected OSError")
